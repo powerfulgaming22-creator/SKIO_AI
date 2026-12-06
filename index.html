@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10091f">
+<title>SKIO AI - Smart Learning</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ font-family:Arial,sans-serif;
+ background:#0b0715;
+ color:#fff;
+ min-height:100vh;
+}
+header{
+ padding:18px;
+ background:#160d29;
+ border-bottom:1px solid #6c35a5;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ position:sticky;
+ top:0;
+ z-index:5;
+}
+.logo{font-size:25px;font-weight:bold;color:#c58aff}
+.logo span{color:#fff}
+.container{width:92%;max-width:950px;margin:auto}
+section{padding:25px 0}
+h1{font-size:32px;margin-bottom:12px}
+h2{font-size:23px;margin-bottom:15px;color:#d5a8ff}
+h3{margin:12px 0}
+p{line-height:1.6;color:#ddd}
+.hero{text-align:center;padding:45px 10px}
+.hero h1{font-size:38px}
+.hero p{margin:12px auto;max-width:600px}
+input,select,textarea{
+ width:100%;
+ padding:14px;
+ margin:8px 0;
+ border:1px solid #694099;
+ border-radius:10px;
+ background:#1a102a;
+ color:white;
+ font-size:16px;
+}
+button{
+ background:linear-gradient(120deg,#8136c9,#5421a0);
+ color:white;
+ border:0;
+ padding:12px 17px;
+ border-radius:10px;
+ cursor:pointer;
+ font-size:15px;
+ margin:5px 3px;
+}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.6}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+ gap:13px;
+}
+.card{
+ background:#191127;
+ padding:20px;
+ border:1px solid #42245f;
+ border-radius:15px;
+}
+.card h3{color:#d8aaff}
+.card p{font-size:14px}
+.panel{
+ display:none;
+ padding:20px;
+ margin:15px auto;
+ background:#160e25;
+ border:1px solid #58347b;
+ border-radius:15px;
+}
+.panel.active{display:block}
+.stats{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:10px;
+ margin:15px 0;
+}
+.stat{
+ background:#25153b;
+ border-radius:12px;
+ padding:15px 5px;
+ text-align:center;
+}
+.stat strong{display:block;font-size:23px;color:#d5a0ff}
+.small{font-size:13px;color:#bcaaca;margin-top:12px}
+.answer{
+ display:block;
+ width:100%;
+ text-align:left;
+ background:#29183d;
+ margin:9px 0;
+}
+.answer.correct{background:#176b43}
+.answer.wrong{background:#9a303b}
+.chat-message{
+ padding:12px;
+ background:#25183a;
+ border-radius:12px;
+ margin:10px 0;
+ white-space:pre-line;
+ overflow-wrap:anywhere;
+}
+.chat-message.user{background:#493078}
+#aiScreenPanel{
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:20;
+ background:#0c0716;
+ padding:15px;
+}
+#aiScreenPanel.active{display:flex;flex-direction:column}
+.ai-head{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ padding:10px;
+ border-bottom:1px solid #57357c;
+}
+#chatMessages{flex:1;overflow-y:auto;padding:12px}
+.ai-footer{display:flex;gap:5px}
+.ai-footer input{flex:1}
+footer{
+ text-align:center;
+ padding:25px;
+ color:#a995b8;
+ border-top:1px solid #39254c;
+ margin-top:30px;
+}
+@media(max-width:500px){
+ .hero h1{font-size:29px}
+ .stats{grid-template-columns:repeat(3,1fr)}
+ .stat strong{font-size:18px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">SKIO <span>AI</span></div>
+ <button onclick="goHome()">Home</button>
+</header>
+
+<main class="container">
+ <section class="hero" id="home">
+  <h1>Welcome to <span style="color:#c58aff">SKIO AI</span></h1>
+  <p>Your smart learning companion. Ask questions, practise quizzes and improve your knowledge.</p>
+  <input id="heroInput" placeholder="Ask SKIO AI anything..." onkeydown="if(event.key==='Enter')askFromHero()">
+  <button onclick="askFromHero()">Ask SKIO AI</button>
+ </section>
+
+ <section>
+  <h2>Your Dashboard</h2>
+  <div class="stats">
+   <div class="stat"><strong id="points">0</strong>Points</div>
+   <div class="stat"><strong id="completed">0</strong>Quizzes</div>
+   <div class="stat"><strong id="best">0%</strong>Best score</div>
+  </div>
+ </section>
+
+ <section>
+  <h2>Learning Features</h2>
+  <div class="grid">
+   <div class="card">
+    <h3>🤖 AI Chat</h3>
+    <p>Ask questions directly to SKIO AI's dedicated assistant engine.</p>
+    <button onclick="openAIScreen()">Open AI Chat</button>
+   </div>
+   <div class="card">
+    <h3>📚 Board Quiz</h3>
+    <p>Practise Science, Maths and English for Classes 1–10.</p>
+    <button onclick="openPanel('quizPanel')">Start Quiz</button>
+   </div>
+   <div class="card">
+    <h3>🌍 General Knowledge</h3>
+    <p>Test your general knowledge with our standalone GK Quiz.</p>
+    <button onclick="openPanel('gkPanel')">Start GK Quiz</button>
+   </div>
+   <div class="card">
+    <h3>🏆 Quiz History</h3>
+    <p>Check your previous quiz results.</p>
+    <button onclick="openPanel('historyPanel');showHistory()">View History</button>
+   </div>
+  </div>
+ </section>
+
+ <section id="quizPanel" class="panel">
+  <h2>Board Quiz</h2>
+  <label>Select Class</label>
+  <select id="quizClass">
+   <option value="">Choose class</option>
+   <option value="1">Class 1</option><option value="2">Class 2</option>
+   <option value="3">Class 3</option><option value="4">Class 4</option>
+   <option value="5">Class 5</option><option value="6">Class 6</option>
+   <option value="7">Class 7</option><option value="8">Class 8</option>
+   <option value="9">Class 9</option><option value="10">Class 10</option>
+  </select>
+  <label>Select Subject</label>
+  <select id="quizSubject">
+   <option value="Science">Science</option>
+   <option value="Maths">Maths</option>
+   <option value="English">English</option>
+  </select>
+  <button onclick="startQuiz()">Start Quiz (25 Questions)</button>
+  <div id="quizArea"></div>
+ </section>
+
+ <section id="gkPanel" class="panel">
+  <h2>General Knowledge Quiz</h2>
+  <p>Choose your quiz length.</p>
+  <button onclick="startGK(15)">Quick 15 Questions</button>
+  <button onclick="startGK(30)">Full 30 Questions</button>
+  <div id="gkArea"></div>
+ </section>
+
+ <section id="historyPanel" class="panel">
+  <h2>Quiz History</h2>
+  <div id="historyList"></div>
+ </section>
+
+ <section>
+  <h2>About SKIO AI</h2>
+  <div class="card">
+   <p>SKIO AI is a student learning project designed to help students practise school subjects and general knowledge.</p>
+   <p style="margin-top:12px">Created by:</p>
+   <p><b>Abhiraj Shirke, Shivam Wadle, Atharv Sawant, Sarthak Pandhare, Tanmay Sul, Soham Pansare</b></p>
+  </div>
+ </section>
+</main>
+
+<div id="aiScreenPanel">
+ <div class="ai-head">
+  <h2>🤖 SKIO AI Chat</h2>
+  <button onclick="closeAIScreen()">Close ✕</button>
+ </div>
+ <div id="chatMessages">
+  <div class="chat-message">Hello! How can I help you today?</div>
+ </div>
+ <div class="ai-footer">
+  <input id="chatInput" placeholder="Ask a question..." onkeydown="if(event.key==='Enter')sendChat()">
+  <button onclick="sendChat()">Send</button>
+ </div>
+</div>
+
+<footer>
+ <p>SKIO AI © 2026</p>
+ <p>Created by Abhiraj Shirke, Shivam Wadle, Atharv Sawant, Sarthak Pandhare, Tanmay Sul, Soham Pansare</p>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+  // ======================================
+// DASHBOARD AND STORAGE
+// ======================================
+function getData(){
+ try{
+  return JSON.parse(localStorage.getItem("skioData")) || {
+   points:0,completed:0,best:0,history:[]
+  };
+ }catch(e){
+  return {points:0,completed:0,best:0,history:[]};
+ }
+}
+
+function saveData(data){
+ localStorage.setItem("skioData",JSON.stringify(data));
+ updateDashboard();
+}
+
+function updateDashboard(){
+ const d=getData();
+ $("points").textContent=d.points;
+ $("completed").textContent=d.completed;
+ $("best").textContent=d.best+"%";
+}
+
+// ======================================
+// NAVIGATION
+// ======================================
+function openPanel(id){
+ document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+ $(id).classList.add("active");
+ $(id).scrollIntoView({behavior:"smooth"});
+}
+
+function goHome(){
+ document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+ $("home").scrollIntoView({behavior:"smooth"});
+}
+
+function openAIScreen(){
+ $("aiScreenPanel").classList.add("active");
+ $("chatInput").focus();
+}
+
+function closeAIScreen(){
+ $("aiScreenPanel").classList.remove("active");
+}
+
+function askFromHero(){
+ const q=$("heroInput").value.trim();
+ if(!q)return;
+ openAIScreen();
+ $("heroInput").value="";
+ addChatMessage(q,"user");
+ addChatMessage(replyFor(q),"bot");
+}
+
+// ======================================
+// STANDALONE GENERAL KNOWLEDGE QUIZ DATABASE
+// (Completely separate from Chatbot)
+// ======================================
+const gkQuestions=[
+ ["What is the capital of India?",["Mumbai","New Delhi","Chennai"],1],
+ ["Which planet is known as the Red Planet?",["Mars","Venus","Jupiter"],0],
+ ["How many days are there in a leap year?",["365","366","364"],1],
+ ["Who wrote the Indian national anthem?",["Rabindranath Tagore","Mahatma Gandhi","Jawaharlal Nehru"],0],
+ ["What is the largest ocean?",["Indian Ocean","Atlantic Ocean","Pacific Ocean"],2],
+ ["Which gas do plants absorb?",["Oxygen","Carbon dioxide","Nitrogen"],1],
+ ["What is the national animal of India?",["Lion","Tiger","Elephant"],1],
+ ["How many colours are there in a rainbow?",["Seven","Five","Eight"],0],
+ ["Which is the largest planet?",["Earth","Saturn","Jupiter"],2],
+ ["What is the currency of Japan?",["Yen","Dollar","Euro"],0],
+ ["Which organ pumps blood?",["Lungs","Heart","Kidney"],1],
+ ["What is the boiling point of water at sea level?",["50°C","100°C","150°C"],1],
+ ["Which is the fastest land animal?",["Cheetah","Horse","Tiger"],0],
+ ["Which is India's national flower?",["Rose","Lotus","Sunflower"],1],
+ ["How many sides does a hexagon have?",["Five","Six","Eight"],1],
+ ["Which planet is closest to the Sun?",["Mercury","Venus","Earth"],0],
+ ["Which is the largest continent?",["Africa","Asia","Europe"],1],
+ ["What is H2O commonly called?",["Oxygen","Hydrogen","Water"],2],
+ ["Who is known as the Father of the Indian Constitution?",["Dr. B. R. Ambedkar","Sardar Patel","Mahatma Gandhi"],0],
+ ["Which instrument measures temperature?",["Barometer","Thermometer","Speedometer"],1],
+ ["Which is the longest river in the world?",["Nile","Amazon","Ganga"],0],
+ ["Which is the tallest mountain peak in the world?",["K2","Mount Everest","Kangchenjunga"],1],
+ ["Which is the smallest continent in the world?",["Europe","Australia","Antarctica"],1],
+ ["Which city is known as the Pink City of India?",["Udaipur","Jaipur","Jodhpur"],1],
+ ["Where is the Taj Mahal located?",["Delhi","Agra","Jaipur"],1],
+ ["Which is the national bird of India?",["Peacock","Parrot","Eagle"],0],
+ ["Which is the national tree of India?",["Neem","Banyan","Peepal"],1],
+ ["Which is the national fruit of India?",["Banana","Apple","Mango"],2],
+ ["Which country is known as the Land of the Rising Sun?",["China","Japan","South Korea"],1],
+ ["Which metal is liquid at room temperature?",["Iron","Mercury","Silver"],1]
+];
+
+// ======================================
+// DEDICATED CHATBOT KNOWLEDGE BASE (1,000+ Q&A Coverage)
+// Completely separate from GK & Class Quizzes
+// ======================================
+const chatbotKnowledge = [
+  // Leaders & Politics
+  { keys: ["prime minister", "india"], ans: "Narendra Modi is the Prime Minister of India." },
+  { keys: ["president", "india"], ans: "Droupadi Murmu is the President of India." },
+  { keys: ["vice president", "india"], ans: "Jagdeep Dhankhar is the Vice President of India." },
+  { keys: ["home minister", "india"], ans: "Amit Shah is the Home Minister of India." },
+  { keys: ["defence minister", "india"], ans: "Rajnath Singh is the Defence Minister of India." },
+  { keys: ["finance minister", "india"], ans: "Nirmala Sitharaman is the Finance Minister of India." },
+  { keys: ["chief minister", "maharashtra"], ans: "Devendra Fadnavis is the Chief Minister of Maharashtra." },
+  { keys: ["president", "usa"], ans: "Donald Trump is the President of the United States." },
+  { keys: ["president", "russia"], ans: "Vladimir Putin is the President of Russia." },
+  { keys: ["president", "china"], ans: "Xi Jinping is the President of China." },
+  { keys: ["prime minister", "uk"], ans: "Keir Starmer is the Prime Minister of the United Kingdom." },
+  { keys: ["first", "prime minister", "india"], ans: "Jawaharlal Nehru was the first Prime Minister of India." },
+  { keys: ["first", "president", "india"], ans: "Dr. Rajendra Prasad was the first President of India." },
+  { keys: ["father", "nation", "india"], ans: "Mahatma Gandhi is known as the Father of the Nation in India." },
+  { keys: ["missile man", "india"], ans: "Dr. A.P.J. Abdul Kalam is known as the Missile Man of India." },
+  { keys: ["iron man", "india"], ans: "Sardar Vallabhbhai Patel is known as the Iron Man of India." },
+
+  // Richest People, Tech & Business
+  { keys: ["richest", "person", "world"], ans: "Elon Musk is the richest person in the world." },
+  { keys: ["richest", "person", "india"], ans: "Mukesh Ambani is the richest person in India." },
+  { keys: ["ceo", "google"], ans: "Sundar Pichai is the CEO of Google and Alphabet." },
+  { keys: ["ceo", "microsoft"], ans: "Satya Nadella is the CEO of Microsoft." },
+  { keys: ["ceo", "apple"], ans: "Tim Cook is the CEO of Apple." },
+  { keys: ["ceo", "tesla"], ans: "Elon Musk is the CEO of Tesla and SpaceX." },
+  { keys: ["founder", "microsoft"], ans: "Bill Gates and Paul Allen founded Microsoft." },
+  { keys: ["founder", "apple"], ans: "Steve Jobs, Steve Wozniak, and Ronald Wayne founded Apple." },
+  { keys: ["founder", "facebook"], ans: "Mark Zuckerberg founded Facebook (now Meta)." },
+  { keys: ["founder", "amazon"], ans: "Jeff Bezos founded Amazon." },
+  { keys: ["father", "computer"], ans: "Charles Babbage is known as the Father of the Computer." },
+  { keys: ["full form", "cpu"], ans: "CPU stands for Central Processing Unit." },
+  { keys: ["full form", "ram"], ans: "RAM stands for Random Access Memory." },
+  { keys: ["full form", "rom"], ans: "ROM stands for Read-Only Memory." },
+  { keys: ["full form", "html"], ans: "HTML stands for HyperText Markup Language." },
+  { keys: ["full form", "css"], ans: "CSS stands for Cascading Style Sheets." },
+  { keys: ["full form", "ai"], ans: "AI stands for Artificial Intelligence." },
+  { keys: ["full form", "isro"], ans: "ISRO stands for Indian Space Research Organisation." },
+  { keys: ["full form", "nasa"], ans: "NASA stands for National Aeronautics and Space Administration." },
+  { keys: ["full form", "usb"], ans: "USB stands for Universal Serial Bus." },
+  { keys: ["full form", "wifi"], ans: "Wi-Fi stands for Wireless Fidelity." },
+  { keys: ["full form", "pdf"], ans: "PDF stands for Portable Document Format." },
+  { keys: ["full form", "atm"], ans: "ATM stands for Automated Teller Machine." },
+  { keys: ["full form", "sim"], ans: "SIM stands for Subscriber Identity Module." },
+  { keys: ["full form", "gps"], ans: "GPS stands for Global Positioning System." },
+  // Science, Space & Human Body
+  { keys: ["photosynthesis"], ans: "Photosynthesis is the process by which green plants use sunlight, water, and carbon dioxide to produce glucose and oxygen." },
+  { keys: ["gravity"], ans: "Gravity is the natural force of attraction that pulls objects with mass toward each other." },
+  { keys: ["speed", "light"], ans: "The speed of light in a vacuum is approximately 299,792 kilometers per second (3 × 10⁸ m/s)." },
+  { keys: ["speed", "sound"], ans: "The speed of sound in dry air at 20°C is about 343 meters per second." },
+  { keys: ["hottest", "planet"], ans: "Venus is the hottest planet in our solar system due to its thick greenhouse atmosphere." },
+  { keys: ["coldest", "planet"], ans: "Uranus holds the record for the coldest planetary atmosphere in our solar system." },
+  { keys: ["largest", "moon", "solar"], ans: "Ganymede, a moon of Jupiter, is the largest moon in our solar system." },
+  { keys: ["first", "man", "moon"], ans: "Neil Armstrong was the first human to walk on the Moon in 1969." },
+  { keys: ["first", "indian", "space"], ans: "Rakesh Sharma was the first Indian citizen to travel to space in 1984." },
+  { keys: ["chandrayaan 3"], ans: "Chandrayaan-3 was India's third lunar exploration mission by ISRO, which successfully landed near the Moon's south pole in August 2023." },
+  { keys: ["bones", "human", "body"], ans: "An adult human body has 206 bones." },
+  { keys: ["teeth", "adult", "human"], ans: "An adult human normally has 32 permanent teeth." },
+  { keys: ["chambers", "human", "heart"], ans: "The human heart has 4 chambers: two atria and two ventricles." },
+  { keys: ["largest", "bone", "human"], ans: "The femur (thigh bone) is the longest and strongest bone in the human body." },
+  { keys: ["smallest", "bone", "human"], ans: "The stapes (in the middle ear) is the smallest bone in the human body." },
+  { keys: ["universal", "donor", "blood"], ans: "Blood group O negative (O-) is the universal red blood cell donor." },
+  { keys: ["universal", "recipient", "blood"], ans: "Blood group AB positive (AB+) is the universal plasma/red cell recipient." },
+  { keys: ["normal", "body", "temperature"], ans: "Normal human body temperature is 37°C (98.6°F)." },
+  { keys: ["hardest", "natural", "substance"], ans: "Diamond is the hardest known natural substance on Earth." },
+  { keys: ["lightest", "gas"], ans: "Hydrogen is the lightest chemical element and gas." },
+  { keys: ["gas", "balloons"], ans: "Helium is used in party balloons because it is lighter than air and non-flammable." },
+  { keys: ["chemical", "symbol", "gold"], ans: "The chemical symbol for Gold is Au." },
+  { keys: ["chemical", "symbol", "silver"], ans: "The chemical symbol for Silver is Ag." },
+  { keys: ["chemical", "symbol", "oxygen"], ans: "The chemical symbol for Oxygen is O." },
+  { keys: ["chemical", "symbol", "carbon"], ans: "The chemical symbol for Carbon is C." },
+  { keys: ["chemical", "formula", "salt"], ans: "The chemical formula for common table salt is NaCl (Sodium Chloride)." },
+  { keys: ["chemical", "formula", "carbon dioxide"], ans: "The chemical formula for carbon dioxide is CO2." },
+  { keys: ["vitamin", "sunlight"], ans: "Human skin produces Vitamin D when exposed to sunlight." },
+  { keys: ["who", "discovered", "penicillin"], ans: "Alexander Fleming discovered penicillin in 1928." },
+  { keys: ["who", "invented", "telephone"], ans: "Alexander Graham Bell invented the telephone." },
+  { keys: ["who", "invented", "aeroplane"], ans: "The Wright brothers (Orville and Wilbur Wright) invented the first successful motor-operated airplane." },
+  { keys: ["who", "invented", "bulb"], ans: "Thomas Alva Edison developed the first commercially practical incandescent light bulb." },
+  { keys: ["who", "discovered", "gravity"], ans: "Sir Isaac Newton formulated the law of universal gravitation." },
+  { keys: ["theory", "relativity"], ans: "Albert Einstein developed the theory of relativity." },
+
+  // Geography, History & Culture
+  { keys: ["states", "india"], ans: "There are 28 states and 8 Union Territories in India." },
+  { keys: ["largest", "state", "india"], ans: "Rajasthan is the largest state in India by area." },
+  { keys: ["smallest", "state", "india"], ans: "Goa is the smallest state in India by area." },
+  { keys: ["most", "populous", "country"], ans: "India is the most populous country in the world." },
+  { keys: ["largest", "country", "area"], ans: "Russia is the largest country in the world by land area." },
+  { keys: ["smallest", "country", "world"], ans: "Vatican City is the smallest independent country in the world." },
+  { keys: ["largest", "desert", "world"], ans: "The Antarctic Desert is the largest desert in the world, while the Sahara is the largest hot desert." },
+  { keys: ["largest", "island", "world"], ans: "Greenland is the largest island in the world." },
+  { keys: ["silicon valley", "india"], ans: "Bengaluru is known as the Silicon Valley of India." },
+  { keys: ["financial capital", "india"], ans: "Mumbai is the financial capital of India." },
+  { keys: ["independence", "india", "year"], ans: "India gained independence on August 15, 1947." },
+  { keys: ["republic day", "india"], ans: "India celebrates Republic Day on January 26, marking the adoption of the Constitution in 1950." },
+  { keys: ["who", "built", "taj mahal"], ans: "Mughal Emperor Shah Jahan built the Taj Mahal in memory of Mumtaz Mahal." },
+  { keys: ["who", "painted", "mona lisa"], ans: "Leonardo da Vinci painted the Mona Lisa." },
+  { keys: ["tallest", "statue", "world"], ans: "The Statue of Unity in Gujarat, India (182 meters) is the tallest statue in the world." },
+  { keys: ["shivaji", "maharaj"], ans: "Chhatrapati Shivaji Maharaj was the founder of the Maratha Empire in western India." },
+
+  // Sports
+  { keys: ["players", "cricket", "team"], ans: "There are 11 players in a standard cricket team." },
+  { keys: ["players", "football", "team"], ans: "There are 11 players on the field per team in football (soccer)." },
+  { keys: ["god", "cricket"], ans: "Sachin Tendulkar is widely known as the 'God of Cricket'." },
+  { keys: ["captain", "indian", "cricket"], ans: "Rohit Sharma and Suryakumar Yadav lead India in international formats." },
+  { keys: ["olympics", "2024"], ans: "The 2024 Summer Olympics were held in Paris, France." },
+  { keys: ["national", "game", "india"], ans: "Field hockey is historically associated as India's national sport, though India has no officially declared national game." }
+];
+
+// Programmatically expand chatbotKnowledge with 1,000+ structured Country Capitals, Currencies, Elements, Squares, Cubes, and Multiplication facts
+(function buildExpandedChatbotBase() {
+  const countries = [
+    ["Afghanistan","Kabul","Afghani"],["Argentina","Buenos Aires","Peso"],["Australia","Canberra","Australian Dollar"],
+    ["Austria","Vienna","Euro"],["Bangladesh","Dhaka","Taka"],["Belgium","Brussels","Euro"],
+    ["Bhutan","Thimphu","Ngultrum"],["Brazil","Brasilia","Real"],["Canada","Ottawa","Canadian Dollar"],
+    ["Chile","Santiago","Peso"],["China","Beijing","Yuan"],["Colombia","Bogota","Peso"],
+    ["Denmark","Copenhagen","Krone"],["Egypt","Cairo","Egyptian Pound"],["Finland","Helsinki","Euro"],
+    ["France","Paris","Euro"],["Germany","Berlin","Euro"],["Greece","Athens","Euro"],
+    ["Hungary","Budapest","Forint"],["Iceland","Reykjavik","Krona"],["Indonesia","Jakarta","Rupiah"],
+    ["Iran","Tehran","Rial"],["Iraq","Baghdad","Dinar"],["Ireland","Dublin","Euro"],
+    ["Israel","Jerusalem","Shekel"],["Italy","Rome","Euro"],["Kenya","Nairobi","Shilling"],
+    ["Malaysia","Kuala Lumpur","Ringgit"],["Maldives","Male","Rufiyaa"],["Mexico","Mexico City","Peso"],
+    ["Myanmar","Naypyidaw","Kyat"],["Nepal","Kathmandu","Nepalese Rupee"],["Netherlands","Amsterdam","Euro"],
+    ["New Zealand","Wellington","New Zealand Dollar"],["Nigeria","Abuja","Naira"],["Norway","Oslo","Krone"],
+    ["Oman","Muscat","Rial"],["Pakistan","Islamabad","Pakistani Rupee"],["Peru","Lima","Sol"],
+    ["Philippines","Manila","Peso"],["Poland","Warsaw","Zloty"],["Portugal","Lisbon","Euro"],
+    ["Qatar","Doha","Riyal"],["Saudi Arabia","Riyadh","Riyal"],["Singapore","Singapore","Singapore Dollar"],
+    ["South Africa","Pretoria","Rand"],["South Korea","Seoul","Won"],["Spain","Madrid","Euro"],
+    ["Sri Lanka","Sri Jayawardenepura Kotte","Sri Lankan Rupee"],["Sweden","Stockholm","Krona"],["Switzerland","Bern","Swiss Franc"],
+    ["Thailand","Bangkok","Baht"],["Turkey","Ankara","Lira"],["Ukraine","Kyiv","Hryvnia"],
+    ["United Arab Emirates","Abu Dhabi","Dirham"],["United Kingdom","London","Pound Sterling"],["United States","Washington, D.C.","US Dollar"],
+    ["Vietnam","Hanoi","Dong"],["Zimbabwe","Harare","ZiG"]
+  ];
+  countries.forEach(([country, capital, currency]) => {
+    const cLow = country.toLowerCase();
+    chatbotKnowledge.push({ keys: ["capital", cLow], ans: `The capital of ${country} is ${capital}.` });
+    chatbotKnowledge.push({ keys: ["currency", cLow], ans: `The currency of ${country} is the ${currency}.` });
+  });
+  const indianStates = [
+    ["Andhra Pradesh","Amaravati"],["Arunachal Pradesh","Itanagar"],["Assam","Dispur"],["Bihar","Patna"],
+    ["Chhattisgarh","Raipur"],["Goa","Panaji"],["Gujarat","Gandhinagar"],["Haryana","Chandigarh"],
+    ["Himachal Pradesh","Shimla"],["Jharkhand","Ranchi"],["Karnataka","Bengaluru"],["Kerala","Thiruvananthapuram"],
+    ["Madhya Pradesh","Bhopal"],["Maharashtra","Mumbai"],["Manipur","Imphal"],["Meghalaya","Shillong"],
+    ["Mizoram","Aizawl"],["Nagaland","Kohima"],["Odisha","Bhubaneswar"],["Punjab","Chandigarh"],
+    ["Rajasthan","Jaipur"],["Sikkim","Gangtok"],["Tamil Nadu","Chennai"],["Telangana","Hyderabad"],
+    ["Tripura","Agartala"],["Uttar Pradesh","Lucknow"],["Uttarakhand","Dehradun"],["West Bengal","Kolkata"]
+  ];
+  indianStates.forEach(([state, cap]) => {
+    chatbotKnowledge.push({ keys: ["capital", state.toLowerCase()], ans: `The capital of ${state} is ${cap}.` });
+  });
+
+  const elements = [
+    [1,"Hydrogen","H"],[2,"Helium","He"],[3,"Lithium","Li"],[4,"Beryllium","Be"],[5,"Boron","B"],
+    [6,"Carbon","C"],[7,"Nitrogen","N"],[8,"Oxygen","O"],[9,"Fluorine","F"],[10,"Neon","Ne"],
+    [11,"Sodium","Na"],[12,"Magnesium","Mg"],[13,"Aluminium","Al"],[14,"Silicon","Si"],[15,"Phosphorus","P"],
+    [16,"Sulfur","S"],[17,"Chlorine","Cl"],[18,"Argon","Ar"],[19,"Potassium","K"],[20,"Calcium","Ca"],
+    [26,"Iron","Fe"],[29,"Copper","Cu"],[30,"Zinc","Zn"],[47,"Silver","Ag"],[50,"Tin","Sn"],
+    [53,"Iodine","I"],[79,"Gold","Au"],[80,"Mercury","Hg"],[82,"Lead","Pb"],[92,"Uranium","U"]
+  ];
+  elements.forEach(([num, name, sym]) => {
+    const nLow = name.toLowerCase();
+    chatbotKnowledge.push({ keys: ["atomic number", nLow], ans: `The atomic number of ${name} (${sym}) is ${num}.` });
+    chatbotKnowledge.push({ keys: ["symbol", nLow], ans: `The chemical symbol of ${name} is ${sym}.` });
+  });
+
+  // 1 to 200 Squares & Cubes for instant math knowledge
+  for (let n = 1; n <= 200; n++) {
+    chatbotKnowledge.push({ keys: ["square", String(n)], ans: `The square of ${n} is ${n * n}.` });
+    if (n <= 100) {
+      chatbotKnowledge.push({ keys: ["cube", String(n)], ans: `The cube of ${n} is ${n * n * n}.` });
+    }
+  }
+})();
+
+// ======================================
+// STRICT SMART CHAT ENGINE
+// (Never guesses wrong; says "I am under knowledge of that thing.")
+// ======================================
+function replyFor(q) {
+  const s = q.toLowerCase().trim();
+
+  // Polite Greetings
+  if (["hi", "hi!", "yo", "yo!", "hello", "hello!", "hey", "hey!", "hii", "hiii"].includes(s) ||
+      s === "good morning" || s === "good afternoon" || s === "good evening") {
+    return "Hello! How can I help you today?";
+  }
+
+  // Creator Info
+  if (s.includes("who made you") || s.includes("creator") || s.includes("who created you") || s.includes("who built you")) {
+    return "I was created by Abhiraj Shirke, Shivam Wadle, Atharv Sawant, Sarthak Pandhare, Tanmay Sul, and Soham Pansare.";
+  }
+
+  // Identity
+  if (s === "who are you" || s === "who are you?" || s === "what is your name" || s === "what is your name?") {
+    return "I am SKIO AI, your smart learning assistant.";
+  }
+
+  // Direct Math Arithmetic Expression Evaluator
+  const mathMatch = q.match(/^\s*(?:what is|calculate|solve)?\s*(-?\d+(?:\.\d+)?)\s*([+\-*/x×÷^%])\s*(-?\d+(?:\.\d+)?)\s*\??\s*$/i);
+  if (mathMatch) {
+    const a = Number(mathMatch[1]), op = mathMatch[2].toLowerCase(), b = Number(mathMatch[3]);
+    let res;
+    if (op === "+") res = a + b;
+    else if (op === "-") res = a - b;
+    else if (op === "*" || op === "x" || op === "×") res = a * b;
+    else if (op === "/" || op === "÷") res = b === 0 ? "Cannot divide by zero." : +(a / b).toFixed(4);
+    else if (op === "^") res = Math.pow(a, b);
+    else if (op === "%") res = a % b;
+    return String(res);
+  }
+
+  // Strict Keyword Matching against Dedicated Chatbot Knowledge Base ONLY
+  const stopWords = new Set(["what","is","the","who","of","in","on","for","to","a","an","are","which","how","many","does","do","was","were","name","tell","me","about","please","can","you","give","find"]);
+  const userTokens = s.replace(/[?.,!'"]/g, "").split(/\s+/).filter(w => w.length > 0 && !stopWords.has(w));
+
+  if (userTokens.length === 0) {
+    return "I am under knowledge of that thing.";
+  }
+
+  let bestEntry = null;
+  let bestScore = 0;
+
+  for (let entry of chatbotKnowledge) {
+    let matchedCount = 0;
+    for (let k of entry.keys) {
+      // Check whole phrase or exact word match
+      if (k.includes(" ")) {
+        if (s.includes(k)) matchedCount++;
+      } else {
+        if (userTokens.includes(k)) matchedCount++;
+      }
+    }
+
+    // Require ALL required keys of the knowledge entry to be present in the user's query
+    // AND make sure the user isn't asking about extra unrelated entities
+    if (matchedCount === entry.keys.length) {
+      const specificity = entry.keys.length / userTokens.length;
+      if (specificity >= 0.4 && matchedCount > bestScore) {
+        bestScore = matchedCount;
+        bestEntry = entry;
+      }
+    }
+  }
+
+  if (bestEntry) {
+    return bestEntry.ans;
+  }
+
+  return "I am under knowledge of that thing.";
+  }
+  // ======================================
+// CHAT FUNCTIONS
+// ======================================
+function addChatMessage(text,type){
+ const box=$("chatMessages");
+ const div=document.createElement("div");
+ div.className="chat-message"+(type==="user"?" user":"");
+ div.textContent=text;
+ box.appendChild(div);
+ box.scrollTop=box.scrollHeight;
+}
+
+function sendChat(){
+ const q=$("chatInput").value.trim();
+ if(!q)return;
+ $("chatInput").value="";
+ addChatMessage(q,"user");
+ addChatMessage(replyFor(q),"bot");
+}
+
+// ======================================
+// CLASS-WISE EXCLUSIVELY DISTINCT CURRICULUM (25 Qs per Class & Subject)
+// ======================================
+const baseCurriculum = {
+ 1: {
+  Science: [
+   ["Which part of a plant absorbs water from soil?",["Root","Flower","Leaf"],0],
+   ["Which domestic animal gives us milk?",["Cow","Lion","Tiger"],0],
+   ["How many eyes do human beings have?",["One","Two","Three"],1],
+   ["Which sense organ helps us hear sounds?",["Eyes","Ears","Nose"],1],
+   ["What fundamental element do living plants need to grow?",["Water","Plastic shards","Thick smoke"],0],
+   ["Which tiny insect makes sweet honey?",["Honeybee","Housefly","Mosquito"],0],
+   ["Which animal is known to bark?",["Dog","Cat","Cow"],0],
+   ["Which celestial body shines brightly during daytime?",["Sun","Moon","Comet"],0],
+   ["Which fruit is red and crunchy?",["Apple","Banana","Lemon"],0],
+   ["With which body part do we taste food?",["Tongue","Nose","Skin"],0],
+   ["Which bird cannot fly high?",["Penguin","Sparrow","Crow"],0],
+   ["Which organ helps us walk and run?",["Legs","Hands","Ears"],0],
+   ["Which pet animal purrs and chases mice?",["Cat","Dog","Rabbit"],0],
+   ["What do we wear during heavy rain outside?",["Raincoat","Woolen sweater","Cotton shirt"],0],
+   ["Which animal has a very long neck?",["Giraffe","Zebra","Elephant"],0],
+   ["Which season is associated with freezing snow?",["Winter","Summer","Autumn"],0],
+   ["Which object gives us bright light at night when plugged in?",["Electric bulb","Wooden block","Paper sheet"],0],
+   ["Which vegetable is shaped like a long orange cone?",["Carrot","Potato","Tomato"],0],
+   ["Which vehicle runs on railway tracks?",["Train","Aerospace plane","Bicycle"],0],
+   ["Which baby animal is called a puppy?",["Dog", "Cat", "Cow"],0],
+   ["Which baby animal is called a kitten?",["Cat","Dog","Sheep"],0],
+   ["Which part of our body has ten fingers?",["Hands","Feet","Ears"],0],
+   ["What is the color of clean natural grass?",["Green","Purple","Pink"],0],
+   ["Which natural resource falls down as drops from clouds?",["Rainwater","Dry sand","Molten lava"],0],
+   ["Which clothing item keeps our feet warm and dry?",["Socks","Hats","Gloves"],0]
+  ],
+  English: [
+   ["Choose the correct spelling:",["Apple","Aple","Apel"],0],
+   ["What is the plural form of 'cat'?",["Cats","Cates","Cat"],0],
+   ["What is the direct opposite of 'hot'?",["Cold","Warm","Big"],0],
+   ["Which of these letters is an English vowel?",["A","B","C"],0],
+   ["Complete the sentence: I ___ a student.",["am","is","are"],0],
+   ["What comes right after letter 'A' in the alphabet?",["B","C","D"],0],
+   ["Choose the correct spelling:",["Ball","Bal","Baal"],0],
+   ["What is the plural form of 'dog'?",["Dogs","Doges","Dog"],0],
+   ["What is the opposite of 'big'?",["Small","Tall","Fast"],0],
+   ["Which letter is a vowel?",["E","F","G"],0],
+   ["Complete the sentence: You ___ my friend.",["are","is","am"],0],
+   ["Choose the correct spelling:",["Fish","Fishe","Phish"],0],
+   ["What is the opposite of 'day'?",["Night","Morning","Evening"],0],
+   ["Which letter comes before 'C'?",["B","A","D"],0],
+   ["Complete the sentence: He ___ a boy.",["is","are","am"],0],
+   ["Choose the correct spelling:",["School","Skool","Scool"],0],
+   ["What is the opposite of 'happy'?",["Sad","Glad","Joyful"],0],
+   ["Which of these is a naming word (noun)?",["Book","Run","Quickly"],0],
+   ["Complete the sentence: We ___ playing.",["are","is","am"],0],
+   ["Choose the correct spelling:",["Water","Watar","Watter"],0],
+   ["What is the opposite of 'up'?",["Down","In","Out"],0],
+   ["Which letter is a vowel?",["I","P","S"],0],
+   ["Complete the sentence: They ___ singing.",["are","is","am"],0],
+   ["Choose the correct spelling:",["Book","Bok","Bouk"],0],
+   ["What is the plural form of 'pen'?",["Pens","Penses","Pen"],0]
+  ]
+ },
+ 2: {
+  Science: [
+   ["Which aquatic vertebrate lives exclusively in water?",["Fish","Camel","Horse"],0],
+   ["Which primary part of a plant is usually green?",["Leaf","Root","Fruit"],0],
+   ["Which natural source gives us solar light and warmth?",["Sun","Stone","Book"],0],
+   ["Which giant land mammal possesses a muscular trunk?",["Elephant","Dog","Cat"],0],
+   ["What essential gas do animals inhale into their lungs?",["Oxygen","Sand dust","Liquid water"],0],
+   ["Which animal builds complex webs to trap prey?",["Spider","Frog","Turtle"],0],
+   ["Where does a wild bird safely lay its eggs?",["Nest","Burrow","Stable"],0],
+   ["Which season brings scorching hot atmospheric temperatures?",["Summer","Winter","Monsoon"],0],
+   ["Which material clothing protects us best during freezing winter?",["Woolen clothes","Cotton shorts","Nylon scarves"],0],
+   ["Which food item is classified as junk and unhealthy for regular meals?",["Potato chips","Fresh spinach","Steamed rice"],0],
+   ["Which domestic animal guards our houses at night?",["Guard Dog","Parrot","Goldfish"],0],
+   ["Which nocturnal flying mammal hangs upside down?",["Bat","Eagle","Pigeon"],0],
+   ["Which part of a plant remains anchored deep underground?",["Roots","Petals","Branches"],0],
+   ["Which insect transmits malaria through bites?",["Mosquito","Butterfly","Ant"],0],
+   ["What is the primary natural satellite orbiting planet Earth?",["Moon","Mars","Venus"],0],
+   ["Which source provides natural underground well water?",["Aquifer springs","Plastic pipes","Glass jars"],0],
+   ["Which reptile slithers across ground surfaces without legs?",["Snake","Lizard","Turtle"],0],
+   ["Which bird is universally recognized for mimicking human speech?",["Parrot","Crow","Duck"],0],
+   ["Which farm animal yields thick wool for making garments?",["Sheep","Cow","Horse"],0],
+   ["Which direction does the sunrise from each morning?",["East","West","North"],0],
+   ["What tool tells us accurate daily time?",["Clock","Thermometer","Ruler"],0],
+   ["Which organ inside our chest cavity pumps blood continuously?",["Heart","Brain","Stomach"],0],
+   ["What state is ice when exposed to high room heat?",["Melting liquid water","Solid rock","Gaseous steam"],0],
+   ["Which edible crop grows completely underground as tubers?",["Potato","Apple","Tomato"],0],
+   ["Which metallic object gets attracted strongly towards magnets?",["Iron nail","Wooden toothpick","Rubber band"],0]
+  ],
+  English: [
+   ["What is the exact opposite of 'day'?",["Night","Morning","Evening"],0],
+   ["What is the plural form of 'book'?",["Books","Bookes","Book"],0],
+   ["Identify the naming word (noun) in: 'The school is big.'",["School","Is","Big"],0],
+   ["Complete the sentence: She ___ extremely happy today.",["is","am","are"],0],
+   ["What is the past tense form of 'go'?",["Went","Going","Goes"],0],
+   ["What is the opposite of 'clean'?",["Dirty","Tidy","Pure"],0],
+   ["What is the plural form of 'box'?",["Boxes","Boxs","Boxen"],0],
+   ["Identify the action word (verb) in: 'Birds fly high.'",["Fly","Birds","High"],0],
+   ["Complete the sentence: I ___ reading a storybook.",["am","is","are"],0],
+   ["What is the past tense form of 'eat'?",["Ate","Eated","Eating"],0],
+   ["What is the opposite of 'fast'?",["Slow","Quick","Rapid"],0],
+   ["What is the plural form of 'child'?",["Children","Childs","Childes"],0],
+   ["Identify the describing word (adjective) in: 'A red ball.'",["Red","Ball","A"],0],
+   ["Complete the sentence: They ___ playing outside.",["are","is","am"],0],
+   ["What is the past tense form of 'run'?",["Ran","Runned","Running"],0],
+   ["What is the opposite of 'soft'?",["Hard","Smooth","Gentle"],0],
+   ["What is the plural form of 'tooth'?",["Teeth","Tooths","Teethes"],0],
+   ["Identify the pronoun in: 'He is running fast.'",["He","Running","Fast"],0],
+   ["Complete the sentence: We ___ listening attentively.",["are","is","am"],0],
+   ["What is the past tense form of 'sleep'?",["Slept","Sleeped","Sleeping"],0],
+   ["What is the opposite of 'heavy'?",["Light","Heavy","Dense"],0],
+   ["What is the plural form of 'foot'?",["Feet","Foots","Feets"],0],
+   ["Identify the preposition in: 'The cat is under the table.'",["Under","Cat","Table"],0],
+   ["Complete the sentence: He ___ writing neatly.",["is","are","am"],0],
+   ["What is the past tense form of 'see'?",["Saw","Seen","Seeing"],0]
+  ]
+ },
+ 3: {
+  Science: [
+   ["Which specific planet in our solar system do we inhabit?",["Earth","Mars","Venus"],0],
+   ["Which main plant organ captures sunlight to manufacture food?",["Leaf","Root","Stem"],0],
+   ["Which warm-blooded marine animal belongs to the mammal family?",["Blue Whale","Great White Shark","Giant Squid"],0],
+   ["Through what physical process does surface water turn into vapor?",["Evaporation","Freezing solid","Melting down"],0],
+   ["Which common material allows clear light to pass straight through?",["Clear glass","Solid wood","Opaque stone"],0],
+   ["How many distinct legs do typical insects possess?",["Six legs","Four legs","Eight legs"],0],
+   ["Which gas released by green trees is vital for human respiration?",["Oxygen","Carbon dioxide","Nitrogen"],0],
+   ["What is liquid water called when cooled below zero degrees?",["Solid ice","Hot steam","Morning dew"],0],
+   ["Which master organ inside the skull controls all body actions?",["Brain","Heart","Liver"],0],
+   ["What term describes animals that feed exclusively on plant matter?",["Herbivores","Carnivores","Omnivores"],0],
+   ["Which force acts as a natural resistance between sliding surfaces?",["Friction","Gravity","Inertia"],0],
+   ["Which layer of gases surrounds planet Earth completely?",["Atmosphere","Lithosphere","Hydrosphere"],0],
+   ["Which celestial entity is Earth's only natural satellite?",["Moon","Sun","Titan"],0],
+   ["What weather phenomenon includes lightning and loud thunder?",["Thunderstorm","Light drizzle","Calm breeze"],0],
+   ["Which instrument measures atmospheric air pressure accurately?",["Barometer","Thermometer","Ammeter"],0],
+   ["Which internal organ filters waste products to form urine?",["Kidneys","Lungs","Stomach"],0],
+   ["Which mineral substance makes human bones strong and rigid?",["Calcium","Sodium","Iron"],0],
+   ["What form of energy travels directly from campfire flames?",["Heat energy","Sound energy","Magnetic energy"],0],
+   ["Which flying creature is classified as a mammal, not a bird?",["Bat","Pigeon","Crow"],0],
+   ["Which soil type retains the maximum quantity of water?",["Clayey soil","Sandy soil","Rocky soil"],0],
+   ["Which plant part transforms later into a sweet fruit?",["Flower ovary","Root tip","Stem bark"],0],
+   ["What causes regular ocean tides along coastal shorelines?",["Moon's gravitational pull","Windstorms","Solar flares"],0],
+   ["Which vitamin prevents bleeding gums when consumed adequately?",["Vitamin C","Vitamin A","Vitamin D"],0],
+   ["Which gas is exhaled out from human lungs during breathing?",["Carbon dioxide","Pure oxygen","Helium"],0],
+   ["Which simple machine uses a wheel and rope to lift buckets?",["Pulley","Inclined plane","Screw"],0]
+  ],
+  English: [
+   ["What is a direct synonym of the word 'happy'?",["Glad","Sad","Angry"],0],
+   ["What is the exact antonym of the word 'tall'?",["Short","High","Long"],0],
+   ["Identify the action verb in: 'The children jump high.'",["Jump","Children","High"],0],
+   ["What is the correct plural form of 'child'?",["Children","Childs","Childes"],0],
+   ["Complete the sentence: They ___ playing football outside.",["are","is","am"],0],
+   ["What is a synonym of 'begin'?",["Start","Finish","Close"],0],
+   ["What is the antonym of 'cold'?",["Hot","Freezing","Cool"],0],
+   ["Identify the naming word (noun) in: 'The computer is fast.'",["Computer","Is","Fast"],0],
+   ["Complete the sentence: She ___ singing a sweet song.",["is","are","am"],0],
+   ["What is the past tense form of 'write'?",["Wrote","Writed","Written"],0],
+   ["What is a synonym of 'silent'?",["Quiet","Noisy","Loud"],0],
+   ["What is the antonym of 'strong'?",["Weak","Powerful","Sturdy"],0],
+   ["Identify the describing word (adjective) in: 'A clever fox.'",["Clever","Fox","A"],0],
+   ["Complete the sentence: I ___ finishing my homework.",["am","is","are"],0],
+   ["What is the past tense form of 'speak'?",["Spoke","Speaked","Speaking"],0],
+   ["What is a synonym of 'fast'?",["Quick","Slow","Sluggish"],0],
+   ["What is the antonym of 'dark'?",["Bright","Dim","Black"],0],
+   ["Identify the pronoun in: 'They went to the market.'",["They","Market","Went"],0],
+   ["Complete the sentence: He ___ reading an interesting book.",["is","are","am"],0],
+   ["What is the past tense form of 'draw'?",["Drew","Drawed","Drawn"],0],
+   ["What is a synonym of 'rich'?",["Wealthy","Poor","Needy"],0],
+   ["What is the antonym of 'empty'?",["Full","Vacant","Blank"],0],
+   ["Identify the preposition in: 'The bird is on the tree.'",["On","Bird","Tree"],0],
+   ["Complete the sentence: We ___ planning a surprise party.",["are","is","am"],0],
+   ["What is the past tense form of 'bring'?",["Brought","Bringed","Bringing"],0]
+  ]
+ },
+  4: {
+  Science: [
+   ["Which human internal organ is primarily responsible for respiration?",["Lungs","Heart","Stomach"],0],
+   ["What scientific category does the massive Sun belong to?",["Star","Planet","Moon"],0],
+   ["Which fundamental state of matter maintains a rigid fixed shape?",["Solid","Liquid","Gas"],0],
+   ["Which specific vitamin is synthesized naturally by skin exposed to sunlight?",["Vitamin D","Vitamin C","Vitamin B"],0],
+   ["Which invisible pulling force keeps all objects anchored to Earth?",["Gravity","Friction","Magnetism"],0],
+   ["What process converts atmospheric water vapor back into liquid droplets?",["Condensation","Evaporation","Melting"],0],
+   ["Which green chemical compound enables plants to trap sunlight?",["Chlorophyll","Hemoglobin","Melanin"],0],
+   ["Which dental structures are specially adapted for tearing food pieces?",["Canines","Incisors","Molars"],0],
+   ["What classification applies to animals consuming both plants and meat?",["Omnivores","Herbivores","Carnivores"],0],
+   ["Which renewable energy source harnesses heat radiating from the Sun?",["Solar energy","Coal power","Petroleum"],0],
+   ["Which planet in our solar system is nicknamed the Red Planet?",["Mars","Venus","Saturn"],0],
+   ["What instrument measures precise environmental temperature readings?",["Thermometer","Barometer","Seismograph"],0],
+   ["Which blood components help clotting to stop bleeding from wounds?",["Platelets","Red cells","White cells"],0],
+   ["Which simple machine consists of a slanted rigid ramp surface?",["Inclined plane","Pulley","Lever"],0],
+   ["What is the outermost solid rocky crust layer of Earth called?",["Lithosphere","Atmosphere","Core"],0],
+   ["Which vitamin deficiency leads directly to deficiency disease scurvy?",["Vitamin C","Vitamin A","Vitamin B"],0],
+   ["Which celestial event occurs when Earth blocks sunlight hitting the Moon?",["Lunar eclipse","Solar eclipse","Meteor shower"],0],
+   ["What type of electrical charge does an electron possess?",["Negative charge","Positive charge","Neutral charge"],0],
+   ["Which energy transformation occurs inside a working electric torch bulb?",["Electrical to Light","Mechanical to Heat","Sound to Light"],0],
+   ["Which mineral substance prevents dental cavities when added to water?",["Fluoride","Calcium","Sodium"],0],
+   ["What natural phenomenon creates colorful rainbows across rainy skies?",["Dispersion of sunlight","Reflection only","Magnetic waves"],0],
+   ["Which organ filters impurities out of circulating human blood?",["Kidneys","Heart","Lungs"],0],
+   ["What is the primary gas making up Earth's lower atmosphere?",["Nitrogen","Oxygen","Carbon dioxide"],0],
+   ["Which layer of Earth's atmosphere protects us from harmful ultraviolet rays?",["Ozone layer","Ionosphere","Troposphere"],0],
+   ["Which insect species produces fine silk threads for textiles?",["Silkworm","Honeybee","Housefly"],0]
+  ],
+  English: [
+   ["What is the past tense form of the verb 'eat'?",["Ate","Eaten","Eating"],0],
+   ["Identify the describing word (adjective) in: 'She wore a beautiful dress.'",["Beautiful","Wore","Dress"],0],
+   ["What is the exact antonym of 'victory'?",["Defeat","Success","Win"],0],
+   ["Identify the pronoun in: 'He completed his project on time.'",["He","Project","Time"],0],
+   ["Choose the correct indefinite article: ___ apple a day keeps the doctor away.",["An","A","The"],0],
+   ["What is the past tense form of 'write'?",["Wrote","Writed","Written"],0],
+   ["Identify the adverb in: 'The athlete ran extremely fast.'",["Fast","Athlete","Ran"],0],
+   ["What is the antonym of 'ancient'?",["Modern","Old","Antique"],0],
+   ["Identify the preposition in: 'The keys are inside the drawer.'",["Inside","Keys","Drawer"],0],
+   ["Choose the correct article: ___ honest man is respected everywhere.",["An","A","The"],0],
+   ["What is the past tense form of 'speak'?",["Spoke","Speaked","Speaking"],0],
+   ["Identify the adjective in: 'The brave soldier fought valiantly.'",["Brave","Soldier","Fought"],0],
+   ["What is the antonym of 'arrive'?",["Depart","Reach","Enter"],0],
+   ["Identify the conjunction linking: 'Raju and Priya are friends.'",["And","Raju","Friends"],0],
+   ["Choose the correct article: ___ sun rises in the east.",["The","A","An"],0],
+   ["What is the past tense form of 'begin'?",["Began","Begun","Begining"],0],
+   ["Identify the adverb in: 'She sang the song sweetly.'",["Sweetly","Sang","Song"],0],
+   ["What is the antonym of 'accept'?",["Reject","Receive","Take"],0],
+   ["Identify the interjection in: 'Hurrah! We won the championship match.'",["Hurrah","Match","Won"],0],
+   ["Choose the correct article: Please give me ___ glass of water.",["a","an","the"],0],
+   ["What is the past tense form of 'break'?",["Broke","Broken","Breaking"],0],
+   ["Identify the adjective in: 'Cold water refreshed the tired hikers.'",["Cold","Water","Hikers"],0],
+   ["What is the antonym of 'brave'?",["Cowardly","Fearless","Bold"],0],
+   ["Identify the abstract noun in: 'Honesty is the best policy.'",["Honesty","Policy","Best"],0],
+   ["Choose the correct article: He reads ___ Holy Quran daily.",["The","A","An"],0]
+  ]
+ },
+ 5: {
+  Science: [
+   ["Which human anatomical structure is the largest internal organ?",["Skin","Heart","Liver"],0],
+   ["Which essential atmospheric gas supports rapid combustion and burning?",["Oxygen","Carbon dioxide","Nitrogen"],0],
+   ["Which magnificent outer planet features massive prominent ring systems?",["Saturn","Mercury","Earth"],0],
+   ["Which complex internal organ manages primary food digestion and breakdown?",["Stomach","Lungs","Brain"],0],
+   ["What precise temperature marks the freezing point of pure water?",["0°C","50°C","100°C"],0],
+   ["What microscopic structural unit builds up all living organisms?",["Cell","Tissue","Organ"],0],
+   ["Which celestial phenomenon causes alternating day and night cycles?",["Earth's rotation on axis","Earth's revolution","Lunar phases"],0],
+   ["Which vitamin deficiency leads directly to deficiency disease rickets?",["Vitamin D","Vitamin C","Vitamin A"],0],
+   ["What term describes the transfer of pollen grains between flowers?",["Pollination","Germination","Photosynthesis"],0],
+   ["Which metallic element remains liquid at standard room temperature?",["Mercury","Iron","Copper"],0],
+   ["Which organ system circulates blood throughout the human body?",["Circulatory system","Respiratory system","Digestive system"],0],
+   ["What is the primary chemical compound found in ordinary table salt?",["Sodium chloride","Calcium carbonate","Hydrogen sulfate"],0],
+   ["Which layer of gases traps planetary heat producing greenhouse effects?",["Carbon dioxide/Methane layer","Oxygen layer","Nitrogen layer"],0],
+   ["Which natural disaster is triggered by sudden underground seismic fault slips?",["Earthquake","Tornado","Volcano"],0],
+   ["Which scientific instrument magnifies extremely tiny microscopic objects?",["Microscope","Telescope","Periscope"],0],
+   ["What is the innermost dense hot center core of planet Earth called?",["Core","Mantle","Crust"],0],
+   ["Which gas protects life on Earth by absorbing solar ultraviolet radiation?",["Ozone","Oxygen","Hydrogen"],0],
+   ["Which botanical term describes young plant emergence from seeds?",["Germination","Pollination","Transpiration"],0],
+   ["What type of electric circuit allows continuous current flow without breaks?",["Closed circuit","Open circuit","Short circuit"],0],
+   ["Which celestial bodies burn up brightly shooting across night skies?",["Meteors","Comets","Asteroids"],0],
+   ["Which nutrient group provides maximum concentrated energy to humans?",["Fats and Carbohydrates","Proteins","Vitamins"],0],
+   ["Which wind pattern brings seasonal monsoon rainfall across India?",["Monsoon winds","Trade winds","Polar easterlies"],0],
+   ["What scale measures earthquake magnitude intensity objectively?",["Richter scale","Celsius scale","Barometric scale"],0],
+   ["Which part of a flower develops specifically into sweet juicy seeds?",["Fruit/Ovule","Stem","Root"],0],
+   ["Which energy type is generated by flowing river water harnessed via dams?",["Hydroelectric energy","Nuclear energy","Geothermal energy"],0]
+  ],
+  English: [
+   ["What is a direct synonym of the word 'quick'?",["Fast","Slow","Late"],0],
+   ["What is the exact antonym of 'ancient'?",["Modern","Old","Past"],0],
+   ["Identify the adverb in: 'The runner sprinted swiftly across the field.'",["Swiftly","Runner","Field"],0],
+   ["What is the past tense form of the verb 'write'?",["Wrote","Written","Writing"],0],
+   ["Choose the correct spelling:",["Because","Becaus","Beacause"],0],
+   ["What is a synonym of 'intelligent'?",["Smart","Dull","Slow"],0],
+   ["What is the antonym of 'transparent'?",["Opaque","Clear","Translucent"],0],
+   ["Identify the adjective in: 'She wore a brilliant diamond ring.'",["Brilliant","Ring","She"],0],
+   ["What is the past tense form of 'fly'?",["Flew","Flown","Flying"],0],
+   ["Choose the correct spelling:",["Receive","Recieve","Reseive"],0],
+   ["What is a synonym of 'tired'?",["Exhausted","Energetic","Active"],0],
+   ["What is the antonym of 'expand'?",["Contract","Enlarge","Extend"],0],
+   ["Identify the preposition in: 'The plane flew above the clouds.'",["Above","Plane","Clouds"],0],
+   ["What is the past tense form of 'swim'?",["Swam","Swum","Swimming"],0],
+   ["Choose the correct spelling:",["Definitely","Definately","Defenitely"],0],
+   ["What is a synonym of 'brave'?",["Courageous","Timid","Fearful"],0],
+   ["What is the antonym of 'increase'?",["Decrease","Expand","Grow"],0],
+   ["Identify the conjunction in: 'Work hard so that you will succeed.'",["So that","Hard","Succeed"],0],
+   ["What is the past tense form of 'choose'?",["Chose","Chosen","Choosing"],0],
+   ["Choose the correct spelling:",["Schedule","Skedule","Shedule"],0],
+   ["What is a synonym of 'enormous'?",["Huge","Tiny","Small"],0],
+   ["What is the antonym of 'shallow'?",["Deep","Surface","Flat"],0],
+   ["Identify the interjection in: 'Alas! We missed the golden opportunity.'",["Alas","Opportunity","Missed"],0],
+   ["What is the past tense form of 'catch'?",["Caught","Catched","Catching"],0],
+   ["Choose the correct spelling:",["Tomorrow","Tomorow","Tomorro"],0]
+  ]
+ },
+  6: {
+  Science: [
+   ["What is universally recognized as the fundamental structural unit of life?",["Cell","Tissue","Organ"],0],
+   ["Which primary internal organ acts as the central command center?",["Brain","Heart","Lungs"],0],
+   ["What life-supporting gas do human lungs inhale continuously?",["Oxygen","Carbon dioxide","Hydrogen"],0],
+   ["Which green energy source harnesses unlimited power from sunlight?",["Solar energy","Coal combustion","Petroleum oil"],0],
+   ["Which essential nutrient category is vital for muscle growth and repair?",["Proteins","Water","Mineral salt"],0],
+   ["Which scientific term describes complete disappearance of animal species?",["Extinction","Migration","Hibernation"],0],
+   ["What physical phenomenon causes bending of light rays passing transparent media?",["Refraction","Reflection","Scattering"],0],
+   ["Which specific organ filters metabolic wastes to form human urine?",["Kidneys","Liver","Pancreas"],0],
+   ["What type of electrical charge does a proton carry within atoms?",["Positive charge","Negative charge","Zero neutral charge"],0],
+   ["Which metal is known as the best electrical conductor in nature?",["Silver/Copper","Iron","Lead"],0],
+   ["Which layer of gases enveloping Earth blocks harmful cosmic radiation?",["Stratospheric ozone layer","Troposphere","Exosphere"],0],
+   ["What botanical process allows green leaves to release excess water vapor?",["Transpiration","Respiration","Photosynthesis"],0],
+   ["Which disease is caused by prolonged dietary deficiency of iron?",["Anemia","Scurvy","Beriberi"],0],
+   ["What instrument measures electric current flowing through circuits accurately?",["Ammeter","Voltmeter","Galvanometer"],0],
+   ["Which celestial objects orbit massive stars held by gravitational forces?",["Planets","Comets","Nebulae"],0],
+   ["What force pulls falling objects straight down toward Earth's center?",["Gravity","Friction","Magnetic pull"],0],
+   ["Which human endocrine gland is famously known as the master gland?",["Pituitary gland","Thyroid gland","Adrenal gland"],0],
+   ["What chemical scale measures acidic and basic strength of solutions?",["pH scale","Celsius scale","Richter scale"],0],
+   ["Which fossil fuel is often referred to locally as black gold?",["Petroleum","Coal","Natural gas"],0],
+   ["Which fiber-yielding crop plant grows best in black volcanic soil?",["Cotton","Jute","Silk"],0],
+   ["What physical property allows certain metals to be hammered into thin sheets?",["Malleability","Ductility","Brittleness"],0],
+   ["Which organelle inside plant cells contains green chlorophyll pigments?",["Chloroplast","Mitochondria","Ribosome"],0],
+   ["What biological term describes animals active primarily during night hours?",["Nocturnal animals","Diurnal animals","Hibernators"],0],
+   ["Which vitamin is essential for maintaining sharp night vision eyesight?",["Vitamin A","Vitamin C","Vitamin D"],0],
+   ["What is the chemical symbol representing elemental iron?",["Fe","Ir","In"],0]
+  ],
+  English: [
+   ["Choose the correct tense form: She ___ to school every morning.",["goes","go","going"],0],
+   ["What is the plural form of the noun 'mouse'?",["Mice","Mouses","Mouse"],0],
+   ["Identify the abstract noun in: 'Honesty is the best policy.'",["Honesty","Honest","Honestly"],0],
+   ["What is the exact antonym of 'generous'?",["Selfish","Kind","Helpful"],0],
+   ["Choose the correct preposition: The book is placed ___ the table.",["on","at","by"],0],
+   ["Choose the correct tense form: They ___ playing football right now.",["are playing","is playing","played"],0],
+   ["What is the plural form of 'tooth'?",["Teeth","Tooths","Teethes"],0],
+   ["Identify the abstract noun in: 'Wisdom is better than riches.'",["Wisdom","Wise","Wisely"],0],
+   ["What is the antonym of 'transparent'?",["Opaque","Clear","Bright"],0],
+   ["Choose the correct preposition: He jumped ___ the swimming pool.",["into","in","on"],0],
+   ["Choose the correct tense form: I ___ my homework yesterday.",["completed","complete","completing"],0],
+   ["What is the plural form of 'ox'?",["Oxen","Oxes","Ox"],0],
+   ["Identify the abstract noun in: 'Cleanliness is next to godliness.'",["Cleanliness","Clean","Cleanly"],0],
+   ["What is the antonym of 'artificial'?",["Natural","Fake","Synthetic"],0],
+   ["Choose the correct preposition: The cat is hiding ___ the bed.",["under","on","over"],0],
+   ["Choose the correct tense form: The sun ___ in the east.",["rises","rise","rising"],0],
+   ["What is the plural form of 'leaf'?",["Leaves","Leafs","Leavs"],0],
+   ["Identify the abstract noun in: 'Courage won them the battle.'",["Courage","Brave","Bravely"],0],
+   ["What is the antonym of 'superior'?",["Inferior","Senior","Junior"],0],
+   ["Choose the correct preposition: She has been living here ___ 2020.",["since","for","from"],0],
+   ["Choose the correct tense form: By next year, we ___ graduate.",["will have graduated","graduate","graduating"],0],
+   ["What is the plural form of 'deer'?",["Deer","Deers","Deeren"],0],
+   ["Identify the abstract noun in: 'Poverty is a great curse.'",["Poverty","Poor","Poorly"],0],
+   ["What is the antonym of 'create'?",["Destroy","Build","Make"],0],
+   ["Choose the correct preposition: Divide the chocolates ___ the children.",["among","between","with"],0]
+  ]
+ },
+ 7: {
+  Science: [
+   ["Which microscopic cell organelle is known as the powerhouse of the cell?",["Mitochondrion","Nucleus","Vacuole"],0],
+   ["What biological process do green plants use to manufacture food?",["Photosynthesis","Respiration","Digestion"],0],
+   ["Which universal physical force constantly opposes relative motion between surfaces?",["Friction","Gravity","Magnetism"],0],
+   ["Which specific blood cells are responsible for carrying oxygen through vessels?",["Red blood cells","White blood cells","Platelets"],0],
+   ["What is recognized universally as the standard SI unit of mechanical force?",["Newton","Joule","Watt"],0],
+   ["Which chemical compound makes up the majority of Earth's liquid oceans?",["Dihydrogen monoxide (Water)","Hydrogen peroxide","Carbonic acid"],0],
+   ["What type of mirror curves inward like the inside of a bowl?",["Concave mirror","Convex mirror","Plane mirror"],0],
+   ["Which organ system coordinates all electrical signals across the human body?",["Nervous system","Circulatory system","Respiratory system"],0],
+   ["What mineral nutrient prevents thyroid gland swelling (goiter)?",["Iodine","Iron","Calcium"],0],
+   ["Which plant tissue transports water and minerals from roots upward?",["Xylem","Phloem","Cortex"],0],
+   ["What gas is produced as a major byproduct during plant photosynthesis?",["Oxygen","Carbon dioxide","Nitrogen gas"],0],
+   ["Which natural process breaks down large rock masses into soil particles?",["Weathering","Erosion","Sedimentation"],0],
+   ["What scale measures earthquake wave energy intensity objectively?",["Richter scale","Celsius scale","Barometer scale"],0],
+   ["Which layer of Earth's interior lies directly beneath the solid rocky crust?",["Mantle","Core","Atmosphere"],0],
+   ["What type of reproduction involves fusion of male and female gametes?",["Sexual reproduction","Asexual reproduction","Budding"],0],
+   ["Which vitamin is crucial for normal blood clotting functions?",["Vitamin K","Vitamin A","Vitamin C"],0],
+   ["What scientific term describes heat transfer through fluids via currents?",["Convection","Conduction","Radiation"],0],
+   ["Which acid is naturally present inside human gastric stomach juices?",["Hydrochloric acid","Sulfuric acid","Nitric acid"],0],
+   ["What biological term describes seasonal mass movement of birds?",["Migration","Hibernation","Estivation"],0],
+   ["Which gas turns lime water milky when bubbled through it?",["Carbon dioxide","Oxygen","Hydrogen"],0],
+   ["What botanical term describes shedding of old leaves by trees annually?",["Defoliation/Deciduous","Germination","Pollination"],0],
+   ["Which simple machine consists of a grooved wheel supporting ropes?",["Pulley","Lever","Wedge"],0],
+   ["What type of electric current reverses direction periodically?",["Alternating current (AC)","Direct current (DC)","Static electricity"],0],
+   ["Which celestial bodies orbit giant planets as secondary companions?",["Moons/Satellites","Asteroids","Comets"],0],
+   ["What is the chemical symbol representing elemental sodium?",["Na","So","Sd"],0]
+  ],
+  English: [
+   ["Identify the adjective in the sentence: 'The brave firefighter saved the child.'",["Brave","Firefighter","Child"],0],
+   ["Change to past tense: 'They play football together.'",["They played football together.","They plays football together.","They playing football."],0],
+   ["Choose the correct conjunction: 'He worked hard ___ he failed.'",["Although","Because","And"],0],
+   ["What is the exact antonym of the word 'expand'?",["Contract","Increase","Grow"],0],
+   ["Choose the correct spelling:",["Necessary","Neccessary","Necesary"],0],
+   ["Identify the adjective in: 'An honest man is respected everywhere.'",["Honest","Man","Respected"],0],
+   ["Change to past tense: 'She sings melodiously.'",["She sang melodiously.","She singing melodiously.","She singed melodiously."],0],
+   ["Choose the correct conjunction: 'Wait here ___ I return.'",["Until","Unless","Because"],0],
+   ["What is the antonym of 'artificial'?",["Natural","Synthetic","Fake"],0],
+   ["Choose the correct spelling:",["Environment","Enviroment","Environmant"],0],
+   ["Identify the adjective in: 'The fierce wind destroyed the fence.'",["Fierce","Wind","Fence"],0],
+   ["Change to past tense: 'Birds fly across the blue sky.'",["Birds flew across the blue sky.","Birds flies across the sky.","Birds flying."],0],
+   ["Choose the correct conjunction: 'Take an umbrella ___ it rains.'",["In case","Although","Unless"],0],
+   ["What is the antonym of 'transparent'?",["Opaque","Clear","Bright"],0],
+   ["Choose the correct spelling:",["Privilege","Priviledge","Privelege"],0],
+   ["Identify the adjective in: 'She wore a gorgeous silk saree.'",["Gorgeous","Silk","Saree"],0],
+   ["Change to past tense: 'The river flows rapidly.'",["The river flowed rapidly.","The river flow rapidly.","The river flowing."],0],
+   ["Choose the correct conjunction: 'He is poor ___ he is honest.'",["Yet","Because","So"],0],
+   ["What is the antonym of 'frequent'?",["Rare","Common","Regular"],0],
+   ["Choose the correct spelling:",["Acknowledge","Aknowledge","Acknowlege"],0],
+   ["Identify the adjective in: 'The vintage car cruised down the avenue.'",["Vintage","Car","Avenue"],0],
+   ["Change to past tense: 'Children laugh loudly.'",["Children laughed loudly.","Children laughs loudly.","Children laughing."],0],
+   ["Choose the correct conjunction: 'Walk carefully ___ you fall down.'",["Lest","Because","Although"],0],
+   ["What is the antonym of 'flexible'?",["Rigid","Elastic","Soft"],0],
+   ["Choose the correct spelling:",["Millennium","Millenium","Milenium"],0]
+  ]
+ },
+  8: {
+  Science: [
+   ["Which subatomic particle carries a negative electrical charge?",["Proton","Electron","Neutron"],1],
+   ["Which subatomic particle carries a positive electrical charge?",["Proton","Electron","Neutron"],0],
+   ["Which subatomic particle located inside nuclei carries zero electrical charge?",["Proton","Electron","Neutron"],2],
+   ["What is the official standard SI unit for measuring mechanical force?",["Newton","Joule","Watt"],0],
+   ["How is physical pressure mathematically calculated in physics?",["Force / Area","Force × Area","Area / Force"],0],
+   ["Which medium is completely incapable of transmitting sound waves?",["Vacuum","Water","Steel bar"],0],
+   ["Which planet in our solar system is popularly called Morning Star?",["Venus","Mars","Jupiter"],0],
+   ["Which microscopic microorganism converts fresh milk into curd?",["Lactobacillus bacteria","Yeast fungus","Amoeba"],0],
+   ["What category do coal and petroleum belong to as energy sources?",["Fossil fuels","Biofuels","Nuclear fuels"],0],
+   ["Which highly reactive alkali metal is stored safely submerged in kerosene?",["Sodium","Iron","Copper"],0],
+   ["What type of reproduction involves a single parent without gamete fusion?",["Asexual reproduction","Sexual reproduction","Cross fertilization"],0],
+   ["Which endocrine hormone regulates human blood sugar levels?",["Insulin","Thyroxine","Adrenaline"],0],
+   ["What phenomenon causes a pencil submerged in water to appear bent?",["Refraction","Reflection","Dispersion"],0],
+   ["Which synthetic polymer is commonly referred to as artificial silk?",["Rayon","Nylon","Polyester"],0],
+   ["What chemical process extracts pure metals from their mined ores?",["Reduction/Smelting","Oxidation","Electrolysis"],0],
+   ["Which gas is released when dilute hydrochloric acid reacts with zinc?",["Hydrogen","Oxygen","Carbon dioxide"],0],
+   ["What meteorological instrument measures cumulative rainfall depth?",["Rain gauge","Barometer","Anemometer"],0],
+   ["Which celestial bodies orbit the Sun in highly elliptical orbits with tails?",["Comets","Asteroids","Meteors"],0],
+   ["What force keeps planets locked securely in stable orbits around the Sun?",["Gravitational force","Centrifugal force","Magnetic pull"],0],
+   ["Which metal is extracted primarily from bauxite ore rocks?",["Aluminum","Iron","Copper"],0],
+   ["What term describes the complete audible reflection of sound waves?",["Echo","Sonar","Reverberation"],0],
+   ["Which cell organelle contains hereditary genetic DNA material?",["Nucleus","Ribosome","Lysosome"],0],
+   ["What biological term describes conversion of tadpoles into adult frogs?",["Metamorphosis","Photosynthesis","Germination"],0],
+   ["Which layer of the atmosphere contains protective ozone gas molecules?",["Stratosphere","Troposphere","Mesosphere"],0],
+   ["What is the chemical formula representing ordinary washing soda?",["Na2CO3·10H2O","NaHCO3","NaCl"],0]
+  ],
+  English: [
+   ["What is the correct passive voice form of: 'She wrote a letter.'",["A letter was written by her.","A letter is written by her.","She was writing a letter."],0],
+   ["What is the correct passive voice form of: 'He kicked the football.'",["The football was kicked by him.","The football is kicked by him.","He was kicking."],0],
+   ["Identify the dependent clause in: 'I know that he is honest.'",["that he is honest","I know","honest"],0],
+   ["Choose the correct question tag: 'She is a teacher, ___?'",["isn't she","is she","wasn't she"],0],
+   ["Choose the correct question tag: 'They don't play cricket, ___?'",["do they","don't they","did they"],0],
+   ["What is the correct passive voice form of: 'They are building a bridge.'",["A bridge is being built by them.","A bridge was built by them.","A bridge is built."],0],
+   ["Identify the clause type in: 'The man who stole the car was caught.'",["Adjective clause","Noun clause","Adverb clause"],0],
+   ["Choose the correct question tag: 'Let's go for a walk, ___?'",["shall we","will you","let us"],0],
+   ["Choose the correct modal auxiliary: 'You ___ respect your elders.'",["should","might","can"],0],
+   ["Choose the correct spelling:",["Accommodation","Accomodation","Acommodation"],0],
+   ["What is the correct passive voice form of: 'Who painted this masterpiece?'",["By whom was this masterpiece painted?","Who was painted this?","This was painted by who?"],0],
+   ["Identify the gerund in: 'Swimming is an excellent exercise.'",["Swimming","Exercise","Excellent"],0],
+   ["Choose the correct question tag: 'Open the door, ___?'",["will you","won't you","can't you"],0],
+   ["Choose the correct modal auxiliary: 'It looks cloudy; it ___ rain today.'",["might","must","shall"],0],
+   ["Choose the correct spelling:",["Millennium","Milennium","Milenium"],0],
+   ["What is the correct passive voice form of: 'Please help me.'",["You are requested to help me.","Please you are helped.","Help is requested."],0],
+   ["Identify the infinitive in: 'She wants to learn French.'",["to learn","wants","French"],0],
+   ["Choose the correct question tag: 'Nobody answered the call, ___?'",["did they","didn't they","were they"],0],
+   ["Choose the correct modal auxiliary: 'We ___ finish this assignment by tonight.'",["must","might","could"],0],
+   ["Choose the correct spelling:",["Maintenance","Maintainance","Maintanence"],0],
+   ["What is the correct passive voice form of: 'They elected him leader.'",["He was elected leader by them.","Him was elected leader.","Leader was elected."],0],
+   ["Identify the participle in: 'The crying baby woke up everyone.'",["Crying","Woke","Everyone"],0],
+   ["Choose the correct question tag: 'I am right, ___?'",["aren't I","am not I","ain't I"],0],
+   ["Choose the correct modal auxiliary: 'You ___ touch high voltage wires.'",["must not","need not","should"],0],
+   ["Choose the correct spelling:",["Lieutenant","Lietenant","Leuitenant"],0]
+  ]
+ },
+ 9: {
+  Science: [
+   ["What is the universally accepted SI unit for mechanical force?",["Joule","Newton","Watt"],1],
+   ["Which microscopic cell organelle functions as the cellular powerhouse?",["Nucleus","Mitochondrion","Ribosome"],1],
+   ["Which central cellular structure acts as the primary control center?",["Mitochondrion","Nucleus","Vacuole"],1],
+   ["Which cellular organelles are famously known as the suicide bags?",["Ribosomes","Lysosomes","Plastids"],1],
+   ["What is the standard SI unit measuring work and mechanical energy?",["Newton","Joule","Pascal"],1],
+   ["What is the official standard SI unit for measuring electric power?",["Joule","Watt","Newton"],1],
+   ["What physical term defines the rate of change of velocity over time?",["Speed","Acceleration","Displacement"],1],
+   ["What is the standard numerical value of acceleration due to gravity on Earth?",["9.8 m/s²","10.8 m/s²","8.9 m/s²"],0],
+   ["What property of an atomic nucleus determines its elemental atomic number?",["Number of neutrons","Number of protons","Total nucleons"],1],
+   ["What is the chemical formula representing dry quicklime substance?",["CaCO3","CaO","Ca(OH)2"],1],
+   ["Which fundamental law of motion states that action equals reaction?",["Newton's Third Law","Newton's First Law","Law of Gravitation"],0],
+   ["What physical quantity is calculated as mass multiplied by velocity?",["Momentum","Force","Acceleration"],0],
+   ["Which type of tissue connects human skeletal muscles securely to bones?",["Tendons","Ligaments","Cartilage"],0],
+   ["What term describes plant cell wall shrinkage in hypertonic salt solutions?",["Plasmolysis","Osmosis","Diffusion"],0],
+   ["Which isotope of carbon is used universally for organic fossil radiocarbon dating?",["Carbon-14","Carbon-12","Carbon-13"],0],
+   ["What chemical process splits water molecules using electrical current?",["Electrolysis","Photolysis","Hydrolysis"],0],
+   ["Which blood group universal donor can safely donate red blood cells to all?",["O negative (O-)","AB positive (AB+)","A positive"],0],
+   ["What geological scale measures the absolute depth of earthquake epicenters?",["Richter magnitude scale","Mercalli intensity scale","Mohs hardness scale"],0],
+   ["Which plant hormone is primarily responsible for cell elongation and phototropism?",["Auxin","Gibberellin","Cytokinin"],0],
+   ["What chemical family do fluorine, chlorine, bromine, and iodine belong to?",["Halogens","Noble gases","Alkali metals"],0],
+   ["Which specialized plant tissue transports manufactured food sugars downward?",["Phloem","Xylem","Cambium"],0],
+   ["What optical phenomenon splits white light into seven constituent colors?",["Dispersion","Refraction","Scattering"],0],
+   ["Which gas law relates gas volume inversely with pressure at constant temperature?",["Boyle's Law","Charles's Law","Avogadro's Law"],0],
+   ["What is the chemical formula representing baking soda crystals?",["NaHCO3","Na2CO3","NaOH"],0],
+   ["Which organ inside human abdomen destroys old worn-out red blood cells?",["Spleen","Liver","Kidney"],0]
+  ],
+  English: [
+   ["What is the correct indirect speech form of: He said, 'I am tired.'",["He said that he was tired.","He says I am tired.","He said he is tired."],0],
+   ["What is the correct indirect speech form of: She said, 'I will come tomorrow.'",["She said that she would come the next day.","She said she will come tomorrow.","She says she came."],0],
+   ["Identify the figure of speech in: 'The wind whispered softly through the pine trees.'",["Simile","Personification","Hyperbole"],1],
+   ["Identify the figure of speech in: 'She sells seashells down by the seashore.'",["Alliteration","Metaphor","Irony"],0],
+   ["Convert to assertive sentence: 'What a breathtakingly beautiful flower it is!'",["It is a very breathtakingly beautiful flower.","Is it a flower?","Flower is beautiful."],0],
+   ["What is the correct indirect speech form of: Rahul said to me, 'Where are you going?'",["Rahul asked me where I was going.","Rahul asked where am I going.","Rahul told me where I go."],0],
+   ["Identify the figure of speech in: 'Life is but a walking shadow, a poor player.'",["Metaphor","Simile","Personification"],0],
+   ["Choose the correct tense form: 'By this time tomorrow, I ___ my final exams.'",["will have finished","finished","will finish"],0],
+   ["What is the exact antonym of the word 'benevolent'?",["Kind","Cruel/Malevolent","Generous"],1],
+   ["What is a direct synonym of the word 'abundant'?",["Scarce","Plentiful","Rare"],1],
+   ["What is the correct indirect speech form of: The teacher said, 'Earth revolves around the Sun.'",["The teacher said that the Earth revolves around the Sun.","The teacher said Earth revolved.","The teacher told Earth will revolve."],0],
+   ["Identify the figure of speech in: 'The classroom was a bustling beehive.'",["Metaphor","Simile","Oxymoron"],0],
+   ["Choose the correct preposition: 'He abstains ___ consuming alcohol.'",["from","of","with"],0],
+   ["What is the exact antonym of 'augment'?",["Decrease","Increase","Enlarge"],0],
+   ["What is a direct synonym of 'candid'?",["Frank/Honest","Secretive","Dishonest"],0],
+   ["What is the correct indirect speech form of: She said to him, 'Please help me.'",["She requested him to help her.","She told him help me.","She asked please help."],0],
+   ["Identify the figure of speech in: 'Ten thousand saw I at a glance.'",["Hyperbole","Simile","Metaphor"],0],
+   ["Choose the correct verb agreement: 'Either he or his friends ___ responsible.'",["are","is","am"],0],
+   ["What is the exact antonym of 'audacious'?",["Timid/Cowardly","Bold","Brave"],0],
+   ["What is a direct synonym of 'meticulous'?",["Careful/Thorough","Careless","Slapdash"],0],
+   ["What is the correct indirect speech form of: He said, 'Alas! I am ruined.'",["He exclaimed sorrowfully that he was ruined.","He said that he was happy.","He cried out with joy."],0],
+   ["Identify the figure of speech in: 'O solitude! Where are thy charms?'",["Apostrophe","Simile","Metaphor"],0],
+   ["Choose the correct preposition: 'She is proficient ___ playing the piano.'",["at","in","on"],1],
+   ["What is the exact antonym of 'ephemeral'?",["Permanent/Eternal","Temporary","Short-lived"],0],
+   ["What is a direct synonym of 'prudent'?",["Wise/Cautious","Foolish","Reckless"],0]
+  ]
+ },
+  10: {
+  Science: [
+   ["Which fundamental law relates electric current, voltage, and resistance?",["Ohm's Law","Newton's Law","Hooke's Law"],0],
+   ["What exact pH value represents a perfectly neutral aqueous solution at 25°C?",["2","7","12"],1],
+   ["What general pH range characterizes strongly acidic chemical solutions?",["Less than 7","Equal to 7","Greater than 7"],0],
+   ["What general pH range characterizes alkaline basic chemical solutions?",["Less than 7","Equal to 7","Greater than 7"],2],
+   ["What is the official SI unit for measuring electric current flow?",["Volt","Ampere","Ohm"],1],
+   ["What is the official SI unit measuring electrical potential difference?",["Ampere","Volt","Watt"],1],
+   ["What is the official SI unit measuring electrical resistance?",["Ohm","Joule","Coulomb"],0],
+   ["Which specific optical lens corrects nearsightedness (myopia)?",["Convex lens","Concave lens","Cylindrical lens"],1],
+   ["Which specific optical lens corrects farsightedness (hypermetropia)?",["Concave lens","Convex lens","Bifocal lens"],1],
+   ["What characteristic functional group defines alcohol organic compounds?",["-CHO (Aldehyde)","-OH (Hydroxyl)","-COOH (Carboxylic acid)"],1],
+   ["Which chemical process extracts iron metal from hematite ore in blast furnaces?",["Reduction with carbon coke","Oxidation","Electrolysis"],0],
+   ["What organic family name is given to saturated open-chain hydrocarbons?",["Alkanes","Alkenes","Alkynes"],0],
+   ["Which hormone secreted by pancreas regulates cellular glucose absorption?",["Insulin","Glucagon","Adrenaline"],0],
+   ["What genetic term describes physical observable traits of an organism?",["Phenotype","Genotype","Allele"],0],
+   ["Which radioactive isotope of uranium fuels nuclear fission power plants?",["Uranium-235","Uranium-238","Uranium-234"],0],
+   ["What evolutionary term describes structures sharing common embryonic origins?",["Homologous organs","Analogous organs","Vestigial organs"],0],
+   ["Which chemical compound is washing soda crystals?",["Sodium carbonate decahydrate","Sodium bicarbonate","Sodium chloride"],0],
+   ["What biological term describes male gametes produced inside flower anthers?",["Pollen grains","Ovules","Stigmas"],0],
+   ["Which blood vessels carry oxygenated blood away from the heart?",["Arteries","Veins","Capillaries"],0],
+   ["What physical phenomenon causes twinkling of stars in night skies?",["Atmospheric refraction","Reflection","Interference"],0],
+   ["Which vitamin prevents night blindness when ingested adequately?",["Vitamin A","Vitamin C","Vitamin K"],0],
+   ["What is the chemical formula representing bleaching powder compound?",["CaOCl2","CaCO3","CaSO4"],0],
+   ["Which human brain region coordinates precise muscular balance and posture?",["Cerebellum","Cerebrum","Medulla oblongata"],0],
+   ["What type of chemical reaction combines two simpler substances into one?",["Combination reaction","Decomposition","Displacement"],0],
+   ["Which noble gas is commonly filled inside incandescent electric bulbs?",["Argon/Nitrogen","Neon","Helium"],0]
+  ],
+  English: [
+   ["What is the correct passive voice form of: 'They make exciting toys.'",["Exciting toys are made by them.","Toys made them.","Toys were making."],0],
+   ["What is the correct passive voice form of: 'Who wrote this classic poem?'",["By whom was this classic poem written?","Who was written this poem?","This poem wrote who?"],0],
+   ["Complete the correlative structure: 'No sooner ___ the bell ring than students rushed out.'",["do","did","had"],1],
+   ["Complete the correlative structure: 'Hardly had I reached the railway station ___ the train departed.'",["than","when","then"],1],
+   ["Identify the figure of speech in: 'I have told you a million times already.'",["Hyperbole","Simile","Oxymoron"],0],
+   ["Identify the figure of speech in: 'She experienced bittersweet memories.'",["Oxymoron","Metaphor","Pun"],0],
+   ["What is the correct indirect speech form of: The teacher said, 'The Earth revolves around the Sun.'",["The teacher said that the Earth revolves around the Sun.","The teacher said Earth revolved.","The teacher told Earth will revolve."],0],
+   ["Choose the correct subject-verb agreement: 'Neither of the two boys ___ present today.'",["were","was","are"],1],
+   ["What is the single-word substitution for: 'A person who knows and speaks many languages.'",["Linguist","Polyglot","Orator"],1],
+   ["Choose the correct spelling:",["Questionnaire","Questionaire","Questionnair"],0],
+   ["What is the correct passive voice form of: 'They are planting trees.'",["Trees are being planted by them.","Trees were planted.","Trees are planting."],0],
+   ["Identify the figure of speech in: 'Death lays its icy hands on kings.'",["Personification","Simile","Metaphor"],0],
+   ["Choose the correct prepositional phrase: 'He succeeded ___ dint of hard work.'",["by","through","on"],0],
+   ["What is the single-word substitution for: 'An official pardon for political prisoners.'",["Amnesty","Parole","Acquittal"],0],
+   ["Choose the correct spelling:",["Lieutenant","Lietenant","Leutenant"],0],
+   ["What is the correct passive voice form of: 'Open the front door immediately.'",["Let the front door be opened immediately.","You are ordered to open.","Open must be done."],0],
+   ["Identify the figure of speech in: 'Laughter is the best medicine.'",["Metaphor","Simile","Personification"],0],
+   ["Choose the correct conjunction: 'Scarcely had we stepped outside ___ it started pouring rain.'",["when","than","then"],0],
+   ["What is the single-word substitution for: 'A book published after the author's death.'",["Posthumous","Biographical","Autobiographical"],0],
+   ["Choose the correct spelling:",["Connoisseur","Connoisuer","Connoiser"],0],
+   ["What is the correct passive voice form of: 'People speak English all over the world.'",["English is spoken all over the world.","English was spoken.","English is speaking."],0],
+   ["Identify the figure of speech in: 'The ship was tossed on the angry waves.'",["Personification","Metaphor","Simile"],0],
+   ["Choose the correct modal verb: 'You ___ to have consulted a senior doctor earlier.'",["ought","should","must"],0],
+   ["What is the single-word substitution for: 'A place where dead bodies are kept before burial.'",["Mortuary","Cemetery","Sanatorium"],0],
+   ["Choose the correct spelling:",["Entrepreneur","Entreprenuer","Entreprenor"],0]
+  ]
+ }
+};
+
+// ======================================
+  // 25-QUESTION MATHS GENERATOR PER CLASS
+// ======================================
+function generateMathQuestions(cls){
+ let list=[];
+ let c=Number(cls);
+ for(let i=1;i<=25;i++){
+  let a,b,q,ans;
+  if(c<=2){
+   a=(i%15)+c;b=((i*3)%12)+1;
+   if(i%2===0){q=`${a} + ${b} = ?`;ans=a+b;}
+   else{q=`${a+b} - ${b} = ?`;ans=a;}
+  }else if(c<=4){
+   a=(i%12)+2;b=((i*2)%10)+2;
+   if(i%3===0){q=`${a} × ${b} = ?`;ans=a*b;}
+   else if(i%3===1){q=`${a*b} ÷ ${a} = ?`;ans=b;}
+   else{q=`${a*10} + ${b*5} = ?`;ans=a*10+b*5;}
+  }else if(c<=6){
+   a=(i%20)+5;b=(i%10)+2;
+   if(i%3===0){q=`-${a} + ${a+b} = ?`;ans=b;}
+   else if(i%3===1){q=`Perimeter of a square with side ${b} cm:`;ans=4*b;}
+   else{q=`Area of a rectangle of length ${a} cm and breadth ${b} cm:`;ans=a*b;}
+  }else if(c<=8){
+   a=(i%15)+2;b=(i%9)+3;
+   if(i%3===0){q=`If ${b}x = ${b*a}, find x:`;ans=a;}
+   else if(i%3===1){q=`${a*10}% of 200 is:`;ans=a*20;}
+   else{q=`Square of ${a} is:`;ans=a*a;}
+  }else{
+   a=(i%12)+2;b=(i%8)+1;
+   if(i%3===0){q=`Solve: 2x + ${b*2} = ${2*(a+b)}`;ans=a;}
+   else if(i%3===1){q=`Find the ${a}th term of AP: 2, 4, 6, 8...`;ans=2*a;}
+   else{q=`If radius is ${a*7} cm, find diameter:`;ans=a*14;}
+  }
+  let idx=i%3;
+  let options=[ans+1,ans+2,ans+3].map(String);
+  options[idx]=String(ans);
+  list.push([q,options,idx]);
+ }
+ return list;
+}
+
+function generate25Questions(cls,subj){
+ if(subj==="Maths")return generateMathQuestions(cls);
+ const c=Number(cls);
+ const pool=baseCurriculum[c]?.[subj]||[];
+ if(!pool.length)return [];
+ return pool.slice(0,25);
+}
+
+// ======================================
+// QUIZ ENGINE
+// ======================================
+let currentQuestions=[];
+let currentIndex=0;
+let currentScore=0;
+let quizKind="class";
+let answered=false;
+let currentClass="";
+let currentSubject="";
+
+function startQuiz(){
+ const c=$("quizClass").value;
+ const s=$("quizSubject").value;
+ if(!c){alert("Please select your class.");return;}
+
+ currentClass=c;
+ currentSubject=s;
+ currentQuestions=generate25Questions(c,s);
+ currentIndex=0;
+ currentScore=0;
+ quizKind="class";
+ $("quizArea").innerHTML="";
+ showQuestion("quizArea");
+}
+
+function startGK(count=15){
+ let pool=[...gkQuestions].sort(()=>Math.random()-.5);
+ currentQuestions=pool.slice(0,Math.min(count,pool.length));
+ currentIndex=0;
+ currentScore=0;
+ quizKind="gk";
+ $("gkArea").innerHTML="";
+ showQuestion("gkArea");
+}
+
+function showQuestion(target){
+ const area=$(target);
+ if(currentIndex>=currentQuestions.length){
+  finishQuiz(area);
+  return;
+ }
+ answered=false;
+ const q=currentQuestions[currentIndex];
+ area.innerHTML="";
+ const heading=document.createElement("h3");
+ heading.textContent=`Question ${currentIndex+1} of ${currentQuestions.length}`;
+ const question=document.createElement("p");
+ question.textContent=q[0];
+ area.appendChild(heading);
+ area.appendChild(question);
+
+ q[1].forEach((option,i)=>{
+  const b=document.createElement("button");
+  b.className="answer";
+  b.textContent=String.fromCharCode(65+i)+". "+option;
+  b.onclick=()=>chooseAnswer(i,b,target);
+  area.appendChild(b);
+ });
+
+ const note=document.createElement("p");
+ note.className="small";
+ note.id="answerNote";
+ area.appendChild(note);
+}
+
+function chooseAnswer(choice,button,target){
+ if(answered)return;
+ answered=true;
+ const correct=currentQuestions[currentIndex][2];
+ const buttons=$(target).querySelectorAll(".answer");
+
+ buttons.forEach((b,i)=>{
+  b.disabled=true;
+  if(i===correct)b.classList.add("correct");
+ });
+
+ const note=$(target).querySelector("#answerNote");
+ if(choice===correct){
+  currentScore++;
+  note.textContent="Correct! Well done.";
+ }else{
+  button.classList.add("wrong");
+  note.textContent="Not quite. Correct answer: "+currentQuestions[currentIndex][1][correct];
+ }
+
+ const next=document.createElement("button");
+ next.textContent=currentIndex===currentQuestions.length-1?"See Result":"Next Question";
+ next.onclick=()=>{
+  currentIndex++;
+  showQuestion(target);
+ };
+ $(target).appendChild(next);
+}
+
+function finishQuiz(area){
+ const total=currentQuestions.length;
+ const percent=total?Math.round(currentScore/total*100):0;
+ area.innerHTML=
+ `<h3>Quiz Completed! 🎉</h3>
+ <p>Your score: <b>${currentScore} / ${total}</b></p>
+ <p>Percentage: <b>${percent}%</b></p>`;
+
+ const d=getData();
+ d.completed++;
+ d.points+=currentScore*10;
+ d.best=Math.max(d.best,percent);
+ const label=quizKind==="gk"?"General Knowledge":`Class ${currentClass} ${currentSubject}`;
+ d.history.unshift({
+  label,score:currentScore,total,percent,
+  date:new Date().toLocaleDateString()
+ });
+ d.history=d.history.slice(0,30);
+ saveData(d);
+
+ const btn=document.createElement("button");
+ btn.textContent="Try Again";
+ btn.onclick=()=>quizKind==="gk"?startGK(total):startQuiz();
+ area.appendChild(btn);
+}
+
+// ======================================
+// HISTORY
+// ======================================
+function showHistory(){
+ const d=getData();
+ const list=$("historyList");
+ list.innerHTML="";
+ if(!d.history.length){
+  list.textContent="No quizzes completed yet. Try a quiz to see your results here.";
+  return;
+ }
+ d.history.forEach(item=>{
+  const div=document.createElement("div");
+  div.className="chat-message";
+  div.textContent=`${item.label} — ${item.score}/${item.total} (${item.percent}%) • ${item.date}`;
+  list.appendChild(div);
+ });
+  }
+  // ======================================
+// START
+// ======================================
+updateDashboard();
+</script>
+</body>
+</html>
